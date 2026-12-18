@@ -14,9 +14,17 @@ zle -N ghq-fzf
 bindkey '^]' ghq-fzf
 
 git-br-fzf() {
-    local branch_name=$(git branch -a 2>/dev/null |grep -v HEAD |fzf-tmux -p 90% +m --prompt="Branch> " --preview="echo {} |tr -d ' ' |xargs git lg --color=always")
-    if [[ -n "${branch_name}" ]]; then
-        BUFFER="git switch ${branch_name}"
+    local ref=$(git for-each-ref --omit-empty \
+        --format='%(if)%(symref)%(worktreepath)%(then)%(else)%(refname)%(end)' \
+        refs/heads refs/remotes 2>/dev/null |
+        fzf-tmux -p 90% +m --prompt="Branch> " --delimiter=/ --with-nth=3.. \
+            --preview="git lg --color=always {} --")
+    if [[ -n "${ref}" ]]; then
+        if [[ ${ref} == refs/remotes/* ]]; then
+            BUFFER="git switch --track -- ${(q)ref}"
+        else
+            BUFFER="git switch -- ${(q)ref$refs/heads/}"
+        fi
         zle accept-line
     fi
     zle -R -c
