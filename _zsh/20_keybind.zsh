@@ -23,7 +23,7 @@ git-br-fzf() {
         if [[ ${ref} == refs/remotes/* ]]; then
             BUFFER="git switch --track -- ${(q)ref}"
         else
-            BUFFER="git switch -- ${(q)ref$refs/heads/}"
+            BUFFER="git switch -- ${(q)ref#refs/heads/}"
         fi
         zle accept-line
     fi
